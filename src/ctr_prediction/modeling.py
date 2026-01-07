@@ -25,6 +25,11 @@ try:
 except ImportError:  # pragma: no cover - optional dependency
     XGBClassifier = None
 
+try:
+    import lightgbm as lgb
+except ImportError:  # pragma: no cover - optional dependency
+    lgb = None
+
 
 def build_models(
     y_train: np.ndarray,
@@ -87,6 +92,20 @@ def build_models(
             random_state=random_state,
             n_jobs=n_jobs,
             scale_pos_weight=scale_pos_weight,
+        )
+
+    if lgb is not None:
+        models["lightgbm"] = lgb.LGBMClassifier(
+            boosting_type="gbdt",
+            objective="binary",
+            metric="auc",
+            n_estimators=500,
+            learning_rate=0.05,
+            num_leaves=63,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            random_state=random_state,
+            n_jobs=n_jobs,
         )
 
     return models

@@ -252,7 +252,22 @@ def _add_datetime_features(
     data["day_of_week"] = datetime.dt.dayofweek
     data["day_of_month"] = datetime.dt.day
     data["month"] = datetime.dt.month
+    data["day_of_year"] = datetime.dt.dayofyear
+    week_of_year = datetime.dt.isocalendar().week
+    data["week_of_year"] = week_of_year.astype("Int64")
     data["is_weekend"] = data["day_of_week"].isin([5, 6]).astype(int)
+    data["is_month_start"] = (
+        datetime.dt.is_month_start.fillna(False).astype(int)
+    )
+    data["is_month_end"] = (
+        datetime.dt.is_month_end.fillna(False).astype(int)
+    )
+    data["is_quarter_start"] = (
+        datetime.dt.is_quarter_start.fillna(False).astype(int)
+    )
+    data["is_quarter_end"] = (
+        datetime.dt.is_quarter_end.fillna(False).astype(int)
+    )
 
     time_bins = [-1, 5, 11, 17, 23]
     time_labels = ["night", "morning", "afternoon", "evening"]

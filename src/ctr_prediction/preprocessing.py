@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Iterable, List, Tuple
 
+import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -36,7 +37,18 @@ def split_features_target(
         raise ValueError(f"Missing required target column: {target_col}")
     else:
         y = pd.Series(dtype=float)
-    X = data.drop(columns=[target_col, *drop_cols], errors="ignore")
+    X = data.drop(columns=[target_col, *drop_cols], errors="ignore").copy()
+
+    string_cols = X.select_dtypes(include=["string"]).columns
+    if len(string_cols) > 0:
+        X[string_cols] = X[string_cols].astype("object")
+        X[string_cols] = X[string_cols].where(
+            X[string_cols].notna(), np.nan
+        )
+
+    numeric_cols = X.select_dtypes(include=["number"]).columns
+    if len(numeric_cols) > 0:
+        X[numeric_cols] = X[numeric_cols].astype("float64")
     return X, y
 
 

@@ -14,10 +14,10 @@ ROC-AUC and F1.
 
 ## Data
 
-Place the provided CSVs at the project root:
+Place the provided CSVs under `data/`:
 
-- `Ad_Click_prediction_train.csv`
-- `Ad_Click_prediciton_test.csv`
+- `data/Ad_Click_prediction_train.csv`
+- `data/Ad_Click_prediciton_test.csv`
 
 The repository ignores these files by default. Remove them from `.gitignore`
 if you plan to version the data.

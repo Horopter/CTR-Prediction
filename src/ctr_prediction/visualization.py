@@ -136,3 +136,93 @@ def _extract_importances(model: object) -> np.ndarray | None:
         coefs = np.array(model.coef_)
         return np.abs(coefs).ravel()
     return None
+
+
+def plot_cv_roc_auc(
+    cv_scores: pd.DataFrame,
+    output_path: str,
+) -> None:
+    """Plot train/validation ROC-AUC across CV folds.
+
+    Args:
+        cv_scores: DataFrame with scenario, fold, split, roc_auc.
+        output_path: Path to save the plot.
+
+    Returns:
+        None.
+    """
+    plt.figure(figsize=(8, 5))
+    sns.lineplot(
+        data=cv_scores,
+        x="fold",
+        y="roc_auc",
+        hue="scenario",
+        style="split",
+        markers=True,
+    )
+    plt.title("Cross-Validation ROC-AUC")
+    plt.xlabel("Fold")
+    plt.ylabel("ROC-AUC")
+    plt.tight_layout()
+    plt.savefig(output_path)
+    plt.close()
+
+
+def plot_residuals(
+    residuals: pd.DataFrame,
+    output_path: str,
+) -> None:
+    """Plot residual distribution by scenario.
+
+    Args:
+        residuals: DataFrame with residual and scenario columns.
+        output_path: Path to save the plot.
+
+    Returns:
+        None.
+    """
+    plt.figure(figsize=(8, 5))
+    sns.histplot(
+        data=residuals,
+        x="residual",
+        hue="scenario",
+        bins=40,
+        kde=True,
+    )
+    plt.title("Residual Distribution (y_true - y_prob)")
+    plt.xlabel("Residual")
+    plt.ylabel("Count")
+    plt.tight_layout()
+    plt.savefig(output_path)
+    plt.close()
+
+
+def plot_calibration_curve(
+    calibration_points: pd.DataFrame,
+    output_path: str,
+) -> None:
+    """Plot calibration curves by scenario.
+
+    Args:
+        calibration_points: DataFrame with scenario, prob_pred, prob_true.
+        output_path: Path to save the plot.
+
+    Returns:
+        None.
+    """
+    plt.figure(figsize=(7, 6))
+    for scenario, subset in calibration_points.groupby("scenario"):
+        plt.plot(
+            subset["prob_pred"],
+            subset["prob_true"],
+            marker="o",
+            label=scenario,
+        )
+    plt.plot([0, 1], [0, 1], linestyle="--", color="gray")
+    plt.title("Calibration Curve")
+    plt.xlabel("Mean Predicted Probability")
+    plt.ylabel("Observed Frequency")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(output_path)
+    plt.close()
